@@ -4934,8 +4934,8 @@ zabbix_export:
               Set empty value if you do not want to use a proxy.
             regex: '.*'
         - macro: '{$PVE.TAGS.DECOM}'
-          value: '(^|;)decom(;|$)'
-          description: 'Regular expression matched against a guest''s Proxmox VE tags. Matching (decommissioned / stopped by design) guests get no "Not running", "Has been restarted" or "Error getting guest agent data" triggers.'
+          value: '(?i)(^|;)decom(;|$)'
+          description: 'Regular expression matched against a guest''s Proxmox VE tags, ignoring case (Proxmox VE keeps the case as typed: `Decom`). Matching (decommissioned / stopped by design) guests get no "Not running", "Has been restarted" or "Error getting guest agent data" triggers.'
           config:
             type: TEXT
             priority: '10'
@@ -4946,8 +4946,8 @@ zabbix_export:
               Matching guests are stopped by design: no "Not running", "Has been restarted" or "Error getting guest agent data" triggers are created.
             regex: '.*'
         - macro: '{$PVE.TAGS.MUTE}'
-          value: '(^|;)(dev|decom)(;|$)'
-          description: 'Regular expression matched against a guest''s Proxmox VE tags (";"-separated). Triggers of matching LXC containers and QEMU virtual machines get the tag "notify=muted", so actions can skip them.'
+          value: '(?i)(^|;)(dev|decom)(;|$)'
+          description: 'Regular expression matched against a guest''s Proxmox VE tags (";"-separated, case ignored: `Dev` matches). Triggers of matching LXC containers and QEMU virtual machines get the tag "notify=muted", so actions can skip them.'
           config:
             type: TEXT
             priority: '9'
