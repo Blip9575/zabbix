@@ -54,7 +54,7 @@ zabbix_export:
               - macro: '{#UNIT.UNITFILESTATE}'
                 value: '{$SYSTEMD.UNITFILESTATE.SERVICE.NOT_MATCHES}'
                 operator: NOT_MATCHES_REGEX
-          enabled_lifetime_type: DISABLE_NEVER
+          lifetime_type: DELETE_IMMEDIATELY
           description: 'Discover systemd service units and their details.'
           item_prototypes:
             - uuid: 78587e9b16b5431bbccd2855998171fa
@@ -295,7 +295,7 @@ zabbix_export:
             label: 'Systemd service name filter (include)'
             description: 'Filter of systemd service units by name.'
         - macro: '{$SYSTEMD.NAME.SERVICE.NOT_MATCHES}'
-          value: CHANGE_IF_NEEDED
+          value: ^(systemd-timesyncd|rsync)\.service$
           description: 'Filter of systemd service units by name.'
           config:
             type: TEXT
@@ -331,7 +331,7 @@ zabbix_export:
             label: 'Systemd service type filter (include)'
             description: 'Filter of systemd service units by service type.'
         - macro: '{$SYSTEMD.SERVICETYPE.SERVICE.NOT_MATCHES}'
-          value: CHANGE_IF_NEEDED
+          value: ^oneshot$
           description: 'Filter of systemd service units by service type.'
           config:
             type: TEXT
