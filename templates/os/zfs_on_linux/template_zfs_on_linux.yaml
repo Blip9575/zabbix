@@ -28,6 +28,10 @@ zabbix_export:
         - uuid: 6b5fc935fe194d30badea64eaf3f317f
           name: 'ZFS ARC stat "arc_dnode_limit"'
           key: 'zfs.arcstats[arc_dnode_limit]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           history: 30d
           units: B
           tags:
@@ -71,6 +75,10 @@ zabbix_export:
         - uuid: 34a1fb79b2b64ce08ec5b377211372d7
           name: 'ZFS ARC max size'
           key: 'zfs.arcstats[c_max]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           history: 30d
           units: B
           tags:
@@ -81,6 +89,10 @@ zabbix_export:
         - uuid: d60b8e4f7a3d4bea972e7fe04c3bb5ca
           name: 'ZFS ARC minimum size'
           key: 'zfs.arcstats[c_min]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           history: 30d
           units: B
           tags:
@@ -170,6 +182,10 @@ zabbix_export:
         - uuid: 79c13311cea242448705d1d926683689
           name: 'ZFS ARC L2 current size'
           key: 'zfs.arcstats[l2_size]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           history: 30d
           units: B
           tags:
@@ -273,6 +289,10 @@ zabbix_export:
           name: 'ZFS ARC L2 Cache Hit Ratio'
           type: CALCULATED
           key: zfs.arcstats_l2_hit_ratio
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           history: 30d
           value_type: FLOAT
           units: '%'
@@ -286,6 +306,10 @@ zabbix_export:
           name: 'ZFS ARC L2 total read'
           type: CALCULATED
           key: zfs.arcstats_l2_total_read
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           history: 30d
           units: B
           params: 'last(//zfs.arcstats[l2_hits])+last(//zfs.arcstats[l2_misses])'
@@ -374,6 +398,10 @@ zabbix_export:
         - uuid: 32c93c96dc1c4f00839e4052ed8fe412
           name: 'ZIL intent transaction indirect size'
           key: 'zfs.zil[zil_itx_indirect_bytes]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           units: B
           tags:
             - tag: Application
@@ -383,6 +411,10 @@ zabbix_export:
         - uuid: f06bf8cfe22f45b888aaad1b337a5724
           name: 'ZIL intent transaction indirect count'
           key: 'zfs.zil[zil_itx_indirect_count]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           tags:
             - tag: Application
               value: ZFS
@@ -408,6 +440,10 @@ zabbix_export:
         - uuid: 53c307889d9242cc84062b7d428400ce
           name: 'ZIL intent transaction metaslab slog size'
           key: 'zfs.zil[zil_itx_metaslab_slog_bytes]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           units: B
           tags:
             - tag: Application
@@ -417,6 +453,10 @@ zabbix_export:
         - uuid: a10ccdcc1b3043ea81ed6d95b58fb765
           name: 'ZIL intent transaction metaslab slog count'
           key: 'zfs.zil[zil_itx_metaslab_slog_count]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           tags:
             - tag: Application
               value: ZFS
@@ -425,6 +465,10 @@ zabbix_export:
         - uuid: 4c9aac99a3c84d69a564981866f555d5
           name: 'ZIL intent transaction need copy size'
           key: 'zfs.zil[zil_itx_needcopy_bytes]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           units: B
           tags:
             - tag: Application
@@ -434,6 +478,10 @@ zabbix_export:
         - uuid: 8136a993f86d4b1aa9b629c203fd25e8
           name: 'ZIL intentent transaction need copy count'
           key: 'zfs.zil[zil_itx_needcopy_count]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           tags:
             - tag: Application
               value: ZFS
@@ -477,6 +525,10 @@ zabbix_export:
             - uuid: e9df401ae71e45c8a3fdbbd146cdd57b
               name: 'Zfs dataset {#FILESETNAME} available'
               key: 'zfs.get.fsinfo[{#FILESETNAME},available]'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               delay: 5m
               history: 30d
               units: B
@@ -488,6 +540,10 @@ zabbix_export:
             - uuid: ed63bb6942364281bcea80c54b6f8fcc
               name: 'Zfs dataset {#FILESETNAME} referenced'
               key: 'zfs.get.fsinfo[{#FILESETNAME},referenced]'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               delay: 5m
               history: 30d
               units: B
@@ -499,6 +555,10 @@ zabbix_export:
             - uuid: 7ef4530ddf464defb2a64ce674a82c8c
               name: 'Zfs dataset {#FILESETNAME} usedbychildren'
               key: 'zfs.get.fsinfo[{#FILESETNAME},usedbychildren]'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               delay: 5m
               history: 30d
               units: B
@@ -521,6 +581,10 @@ zabbix_export:
             - uuid: cc0e02c58b28443eb78eeacc81095966
               name: 'Zfs dataset {#FILESETNAME} usedbysnapshots'
               key: 'zfs.get.fsinfo[{#FILESETNAME},usedbysnapshots]'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               delay: 5m
               history: 30d
               units: B
@@ -532,6 +596,10 @@ zabbix_export:
             - uuid: a54feffafdb34ba08f1474ab4710088d
               name: 'Zfs dataset {#FILESETNAME} used'
               key: 'zfs.get.fsinfo[{#FILESETNAME},used]'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               delay: 5m
               history: 30d
               units: B
@@ -641,6 +709,10 @@ zabbix_export:
             - uuid: 3207e6ffd0fa40c4a1d6e607e4e12375
               name: 'Zpool {#POOLNAME} read throughput'
               key: 'zfs.zpool.iostat.nread[{#POOLNAME}]'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               history: 30d
               value_type: FLOAT
               units: Bps
@@ -652,6 +724,10 @@ zabbix_export:
             - uuid: 78b418605f9b45b29bbd33b93a6b2e82
               name: 'Zpool {#POOLNAME} write throughput'
               key: 'zfs.zpool.iostat.nwritten[{#POOLNAME}]'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               history: 30d
               value_type: FLOAT
               units: Bps
@@ -663,6 +739,10 @@ zabbix_export:
             - uuid: 6b35bf06bf4542318a7999ac4d7952f7
               name: 'Zpool {#POOLNAME} IOPS: reads'
               key: 'zfs.zpool.iostat.reads[{#POOLNAME}]'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               history: 30d
               value_type: FLOAT
               units: iops
@@ -674,6 +754,10 @@ zabbix_export:
             - uuid: b99d5ab922324536bc2e013ac1fca306
               name: 'Zpool {#POOLNAME} IOPS: writes'
               key: 'zfs.zpool.iostat.writes[{#POOLNAME}]'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               history: 30d
               value_type: FLOAT
               units: iops
