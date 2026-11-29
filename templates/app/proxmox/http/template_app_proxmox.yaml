@@ -1681,6 +1681,9 @@ zabbix_export:
                   parameters:
                     - $.uptime
                   error_handler: DISCARD_VALUE
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'proxmox_ve.node.lxc[{#NODE.ID},{#LXC.VMID}]'
               tags:
@@ -2388,6 +2391,9 @@ zabbix_export:
                   parameters:
                     - $.uptime
                   error_handler: DISCARD_VALUE
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'proxmox_ve.node.qemu[{#NODE.ID},{#QEMU.VMID}]'
               tags:
