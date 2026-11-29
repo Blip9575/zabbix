@@ -53,6 +53,10 @@ zabbix_export:
         - uuid: f94f9f4699e94c369e6c98b2a2f485ce
           name: 'Zabbix agent ping'
           key: agent.ping
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           description: 'The agent always returns "1" for this item. May be used in combination with `nodata()` for the availability check.'
           valuemap:
             name: 'Zabbix agent ping status'
@@ -162,6 +166,10 @@ zabbix_export:
         - uuid: b2637293884d40108f41b11767dd5be0
           name: 'Number of running processes'
           key: 'proc.num[,,run]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           tags:
             - tag: component
               value: system
@@ -276,6 +284,10 @@ zabbix_export:
         - uuid: a2b07497f2f343a99d26ad77e65bb54f
           name: 'CPU guest nice time'
           key: 'system.cpu.util[,guest_nice]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           value_type: FLOAT
           units: '%'
           description: 'Time spent on running a niced guest (a virtual CPU for guest operating systems under the control of the Linux kernel).'
@@ -294,6 +306,10 @@ zabbix_export:
         - uuid: cc4bc7693ae84f9bb18cee38d0814195
           name: 'CPU interrupt time'
           key: 'system.cpu.util[,interrupt]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           value_type: FLOAT
           units: '%'
           description: 'Time the CPU has spent servicing hardware interrupts.'
@@ -330,6 +346,10 @@ zabbix_export:
         - uuid: 3161dbd18e874e69b729c8e903cf7390
           name: 'CPU steal time'
           key: 'system.cpu.util[,steal]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           value_type: FLOAT
           units: '%'
           description: 'The amount of "stolen" CPU from this virtual machine by the hypervisor for other tasks, such as running another virtual machine.'
@@ -469,6 +489,10 @@ zabbix_export:
         - uuid: 160b82c121b147cbbf18c34dbb01d3ce
           name: 'Free swap space'
           key: 'system.swap.size[,free]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           units: B
           description: 'The free space of the swap volume/file expressed in bytes.'
           tags:
@@ -490,6 +514,10 @@ zabbix_export:
         - uuid: 102c81b5523c4be0b4beae3cb88ebde1
           name: 'Total swap space'
           key: 'system.swap.size[,total]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           units: B
           description: 'The total space of the swap volume/file expressed in bytes.'
           tags:
@@ -534,6 +562,10 @@ zabbix_export:
         - uuid: 88056b3d2e424d5aba7cabcd4b043c9e
           name: 'Number of logged in users'
           key: system.users.num
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           description: 'The number of users who are currently logged in.'
           tags:
             - tag: component
@@ -599,6 +631,10 @@ zabbix_export:
         - uuid: d5c3541a7c0949ce812df1beb0732941
           name: 'Total memory'
           key: 'vm.memory.size[total]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           units: B
           description: 'Total memory expressed in bytes.'
           tags:
@@ -700,6 +736,9 @@ zabbix_export:
                   parameters:
                     - $.in.dropped
                 - type: CHANGE_PER_SECOND
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'net.if.get.values["{#IFNAME}"]'
               tags:
@@ -806,6 +845,9 @@ zabbix_export:
                   parameters:
                     - $.out.dropped
                 - type: CHANGE_PER_SECOND
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'net.if.get.values["{#IFNAME}"]'
               tags:
@@ -1445,6 +1487,9 @@ zabbix_export:
                 - type: JSONPATH
                   parameters:
                     - $.bytes.free
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'vfs.fs.get[full,{#FSNAME}]'
               tags:
@@ -1520,6 +1565,9 @@ zabbix_export:
                 - type: JSONPATH
                   parameters:
                     - $.bytes.total
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'vfs.fs.get[full,{#FSNAME}]'
               tags:
@@ -1539,6 +1587,9 @@ zabbix_export:
                 - type: JSONPATH
                   parameters:
                     - $.bytes.used
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'vfs.fs.get[full,{#FSNAME}]'
               tags:
