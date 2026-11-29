@@ -1615,6 +1615,9 @@ zabbix_export:
                     - '1'
                   error_handler: CUSTOM_VALUE
                   error_handler_params: '0'
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'vfs.fs.get[full,{#FSNAME}]'
               tags:
