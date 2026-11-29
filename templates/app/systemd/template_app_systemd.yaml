@@ -203,6 +203,9 @@ zabbix_export:
                   parameters:
                     - $.NAccepted
                 - type: CHANGE_PER_SECOND
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'systemd.unit.get["{#UNIT.NAME}",Socket]'
               tags:
@@ -217,6 +220,9 @@ zabbix_export:
                 - type: JSONPATH
                   parameters:
                     - $.NConnections
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'systemd.unit.get["{#UNIT.NAME}",Socket]'
               tags:
