@@ -198,6 +198,10 @@ zabbix_export:
         - uuid: 48528aa936a04c8189375a6eae4033da
           name: 'Load average (1m avg)'
           key: 'system.cpu.load[all,avg1]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           value_type: FLOAT
           description: 'Calculated as the system CPU load divided by the number of CPU cores.'
           tags:
@@ -250,6 +254,9 @@ zabbix_export:
             - type: JAVASCRIPT
               parameters:
                 - 'return (100 - value)'
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           master_item:
             key: 'system.cpu.util[,idle]'
           tags:
@@ -257,7 +264,7 @@ zabbix_export:
               value: cpu
           triggers:
             - uuid: b4e904559b694df0ad45bcce7930c3a6
-              expression: 'min(/Linux by Zabbix agent/system.cpu.util,5m)>{$CPU.UTIL.CRIT}'
+              expression: '((last(/Linux by Zabbix agent/system.cpu.util,#1:now-5m)>{$CPU.UTIL.CRIT} and (count(/Linux by Zabbix agent/system.cpu.util,5m)=0 or min(/Linux by Zabbix agent/system.cpu.util,5m)>{$CPU.UTIL.CRIT}))) and nodata(/Linux by Zabbix agent/system.cpu.util,65m)=0'
               name: 'Linux: High CPU utilization'
               event_name: 'Linux: High CPU utilization (over {$CPU.UTIL.CRIT}% for 5m)'
               opdata: 'Current utilization: {ITEM.LASTVALUE1}'
@@ -503,6 +510,10 @@ zabbix_export:
         - uuid: ca423242172f4b20ba47c26f4a61aee7
           name: 'Free swap space in %'
           key: 'system.swap.size[,pfree]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           value_type: FLOAT
           units: '%'
           description: 'The free space of the swap volume/file expressed in %.'
@@ -609,6 +620,10 @@ zabbix_export:
         - uuid: e811e6e2ae84461294e121f12e767b40
           name: 'Available memory'
           key: 'vm.memory.size[available]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           units: B
           description: |
             The available memory:
@@ -651,6 +666,9 @@ zabbix_export:
             - type: JAVASCRIPT
               parameters:
                 - 'return (100-value);'
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           master_item:
             key: 'vm.memory.size[pavailable]'
           tags:
@@ -658,14 +676,14 @@ zabbix_export:
               value: memory
           triggers:
             - uuid: cfd395b1cde74ef18a5e5f840bd5142a
-              expression: 'min(/Linux by Zabbix agent/vm.memory.util,5m)>{$MEMORY.UTIL.MAX}'
+              expression: '((last(/Linux by Zabbix agent/vm.memory.util,#1:now-5m)>{$MEMORY.UTIL.MAX} and (count(/Linux by Zabbix agent/vm.memory.util,5m)=0 or min(/Linux by Zabbix agent/vm.memory.util,5m)>{$MEMORY.UTIL.MAX}))) and nodata(/Linux by Zabbix agent/vm.memory.util,65m)=0'
               name: 'Linux: High memory utilization'
               event_name: 'Linux: High memory utilization (>{$MEMORY.UTIL.MAX}% for 5m)'
               priority: AVERAGE
               description: 'The system is running out of free memory.'
               dependencies:
                 - name: 'Linux: Lack of available memory'
-                  expression: 'max(/Linux by Zabbix agent/vm.memory.size[available],5m)<{$MEMORY.AVAILABLE.MIN} and last(/Linux by Zabbix agent/vm.memory.size[total])>0'
+                  expression: '((last(/Linux by Zabbix agent/vm.memory.size[available],#1:now-5m)<{$MEMORY.AVAILABLE.MIN} and (count(/Linux by Zabbix agent/vm.memory.size[available],5m)=0 or max(/Linux by Zabbix agent/vm.memory.size[available],5m)<{$MEMORY.AVAILABLE.MIN})) and last(/Linux by Zabbix agent/vm.memory.size[total])>0) and nodata(/Linux by Zabbix agent/vm.memory.size[available],65m)=0'
               tags:
                 - tag: scope
                   value: capacity
@@ -755,6 +773,9 @@ zabbix_export:
                   parameters:
                     - $.in.errors
                 - type: CHANGE_PER_SECOND
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'net.if.get.values["{#IFNAME}"]'
               tags:
@@ -864,6 +885,9 @@ zabbix_export:
                   parameters:
                     - $.out.errors
                 - type: CHANGE_PER_SECOND
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'net.if.get.values["{#IFNAME}"]'
               tags:
@@ -1138,6 +1162,10 @@ zabbix_export:
               name: '{#DEVNAME}: Disk read request avg waiting time (r_await)'
               type: CALCULATED
               key: 'vfs.dev.read.await[{#DEVNAME}]'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               value_type: FLOAT
               units: '!ms'
               params: '(last(//vfs.dev.read.time.rate[{#DEVNAME}])/(last(//vfs.dev.read.rate[{#DEVNAME}])+(last(//vfs.dev.read.rate[{#DEVNAME}])=0)))*1000*(last(//vfs.dev.read.rate[{#DEVNAME}]) > 0)'
@@ -1252,6 +1280,10 @@ zabbix_export:
               name: '{#DEVNAME}: Disk write request avg waiting time (w_await)'
               type: CALCULATED
               key: 'vfs.dev.write.await[{#DEVNAME}]'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               value_type: FLOAT
               units: '!ms'
               params: '(last(//vfs.dev.write.time.rate[{#DEVNAME}])/(last(//vfs.dev.write.rate[{#DEVNAME}])+(last(//vfs.dev.write.rate[{#DEVNAME}])=0)))*1000*(last(//vfs.dev.write.rate[{#DEVNAME}]) > 0)'
@@ -1335,7 +1367,7 @@ zabbix_export:
                   value: raw
           trigger_prototypes:
             - uuid: eb6230f786d04b658ce62c30a9309a34
-              expression: 'min(/Linux by Zabbix agent/vfs.dev.read.await[{#DEVNAME}],15m) > {$VFS.DEV.READ.AWAIT.WARN:"{#DEVNAME}"} or min(/Linux by Zabbix agent/vfs.dev.write.await[{#DEVNAME}],15m) > {$VFS.DEV.WRITE.AWAIT.WARN:"{#DEVNAME}"}'
+              expression: '((last(/Linux by Zabbix agent/vfs.dev.read.await[{#DEVNAME}],#1:now-15m)>{$VFS.DEV.READ.AWAIT.WARN:"{#DEVNAME}"} and (count(/Linux by Zabbix agent/vfs.dev.read.await[{#DEVNAME}],15m)=0 or min(/Linux by Zabbix agent/vfs.dev.read.await[{#DEVNAME}],15m)>{$VFS.DEV.READ.AWAIT.WARN:"{#DEVNAME}"})) or (last(/Linux by Zabbix agent/vfs.dev.write.await[{#DEVNAME}],#1:now-15m)>{$VFS.DEV.WRITE.AWAIT.WARN:"{#DEVNAME}"} and (count(/Linux by Zabbix agent/vfs.dev.write.await[{#DEVNAME}],15m)=0 or min(/Linux by Zabbix agent/vfs.dev.write.await[{#DEVNAME}],15m)>{$VFS.DEV.WRITE.AWAIT.WARN:"{#DEVNAME}"}))) and nodata(/Linux by Zabbix agent/vfs.dev.read.await[{#DEVNAME}],65m)=0'
               name: 'Linux: {#DEVNAME}: Disk read/write request responses are too high'
               event_name: 'Linux: {#DEVNAME}: Disk read/write request responses are too high (read > {$VFS.DEV.READ.AWAIT.WARN:"{#DEVNAME}"} ms for 15m or write > {$VFS.DEV.WRITE.AWAIT.WARN:"{#DEVNAME}"} ms for 15m)'
               priority: WARNING
@@ -1510,6 +1542,9 @@ zabbix_export:
                 - type: JSONPATH
                   parameters:
                     - $.bytes.pused
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'vfs.fs.get[full,{#FSNAME}]'
               tags:
@@ -1521,7 +1556,7 @@ zabbix_export:
                   value: '{#FSTYPE}'
               trigger_prototypes:
                 - uuid: 9abccdfff8be4e14967ac917ca09afe1
-                  expression: 'min(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],5m)>{$VFS.FS.PUSED.MAX.CRIT:"{#FSNAME}"}'
+                  expression: '((last(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],#1:now-5m)>{$VFS.FS.PUSED.MAX.CRIT:"{#FSNAME}"} and (count(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],5m)=0 or min(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],5m)>{$VFS.FS.PUSED.MAX.CRIT:"{#FSNAME}"}))) and nodata(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],65m)=0'
                   name: 'Linux: FS [{#FSNAME}]: Space is critically low'
                   event_name: 'Linux: FS [{#FSNAME}]: Space is critically low (used > {$VFS.FS.PUSED.MAX.CRIT:"{#FSNAME}"}%, total {{?last(//vfs.fs.dependent.size[{#FSNAME},total])/1024/1024/1024}.fmtnum(1)}GB)'
                   opdata: 'Space used: {{ITEM.LASTVALUE1}.fmtnum(1)}%'
@@ -1537,7 +1572,7 @@ zabbix_export:
                     - tag: scope
                       value: capacity
                 - uuid: d6d348ea500c428da6ba718816c4b048
-                  expression: 'min(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],5m)>{$VFS.FS.PUSED.MAX.WARN:"{#FSNAME}"}'
+                  expression: '((last(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],#1:now-5m)>{$VFS.FS.PUSED.MAX.WARN:"{#FSNAME}"} and (count(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],5m)=0 or min(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],5m)>{$VFS.FS.PUSED.MAX.WARN:"{#FSNAME}"}))) and nodata(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],65m)=0'
                   name: 'Linux: FS [{#FSNAME}]: Space is low'
                   event_name: 'Linux: FS [{#FSNAME}]: Space is low (used > {$VFS.FS.PUSED.MAX.WARN:"{#FSNAME}"}%, total {{?last(//vfs.fs.dependent.size[{#FSNAME},total])/1024/1024/1024}.fmtnum(1)}GB)'
                   opdata: 'Space used: {{ITEM.LASTVALUE1}.fmtnum(1)}%'
@@ -1549,7 +1584,7 @@ zabbix_export:
                   manual_close: 'YES'
                   dependencies:
                     - name: 'Linux: FS [{#FSNAME}]: Space is critically low'
-                      expression: 'min(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],5m)>{$VFS.FS.PUSED.MAX.CRIT:"{#FSNAME}"}'
+                      expression: '((last(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],#1:now-5m)>{$VFS.FS.PUSED.MAX.CRIT:"{#FSNAME}"} and (count(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],5m)=0 or min(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],5m)>{$VFS.FS.PUSED.MAX.CRIT:"{#FSNAME}"}))) and nodata(/Linux by Zabbix agent/vfs.fs.dependent.size[{#FSNAME},pused],65m)=0'
                   tags:
                     - tag: scope
                       value: availability
@@ -2881,7 +2916,7 @@ zabbix_export:
         - tag: scope
           value: performance
     - uuid: f49fc01c5ac945d59455563bdbcc6469
-      expression: 'max(/Linux by Zabbix agent/system.swap.size[,pfree],5m)<{$SWAP.PFREE.MIN.WARN} and last(/Linux by Zabbix agent/system.swap.size[,total])>0'
+      expression: '((last(/Linux by Zabbix agent/system.swap.size[,pfree],#1:now-5m)<{$SWAP.PFREE.MIN.WARN} and (count(/Linux by Zabbix agent/system.swap.size[,pfree],5m)=0 or max(/Linux by Zabbix agent/system.swap.size[,pfree],5m)<{$SWAP.PFREE.MIN.WARN})) and last(/Linux by Zabbix agent/system.swap.size[,total])>0) and nodata(/Linux by Zabbix agent/system.swap.size[,pfree],65m)=0'
       name: 'Linux: High swap space usage'
       event_name: 'Linux: High swap space usage (less than {$SWAP.PFREE.MIN.WARN}% free)'
       opdata: 'Free: {ITEM.LASTVALUE1}, total: {ITEM.LASTVALUE2}'
@@ -2889,14 +2924,14 @@ zabbix_export:
       description: 'If there is no swap configured, this trigger is ignored.'
       dependencies:
         - name: 'Linux: High memory utilization'
-          expression: 'min(/Linux by Zabbix agent/vm.memory.util,5m)>{$MEMORY.UTIL.MAX}'
+          expression: '((last(/Linux by Zabbix agent/vm.memory.util,#1:now-5m)>{$MEMORY.UTIL.MAX} and (count(/Linux by Zabbix agent/vm.memory.util,5m)=0 or min(/Linux by Zabbix agent/vm.memory.util,5m)>{$MEMORY.UTIL.MAX}))) and nodata(/Linux by Zabbix agent/vm.memory.util,65m)=0'
         - name: 'Linux: Lack of available memory'
-          expression: 'max(/Linux by Zabbix agent/vm.memory.size[available],5m)<{$MEMORY.AVAILABLE.MIN} and last(/Linux by Zabbix agent/vm.memory.size[total])>0'
+          expression: '((last(/Linux by Zabbix agent/vm.memory.size[available],#1:now-5m)<{$MEMORY.AVAILABLE.MIN} and (count(/Linux by Zabbix agent/vm.memory.size[available],5m)=0 or max(/Linux by Zabbix agent/vm.memory.size[available],5m)<{$MEMORY.AVAILABLE.MIN})) and last(/Linux by Zabbix agent/vm.memory.size[total])>0) and nodata(/Linux by Zabbix agent/vm.memory.size[available],65m)=0'
       tags:
         - tag: scope
           value: capacity
     - uuid: 686470cef97f48f6b017e9fc7a078afe
-      expression: 'max(/Linux by Zabbix agent/vm.memory.size[available],5m)<{$MEMORY.AVAILABLE.MIN} and last(/Linux by Zabbix agent/vm.memory.size[total])>0'
+      expression: '((last(/Linux by Zabbix agent/vm.memory.size[available],#1:now-5m)<{$MEMORY.AVAILABLE.MIN} and (count(/Linux by Zabbix agent/vm.memory.size[available],5m)=0 or max(/Linux by Zabbix agent/vm.memory.size[available],5m)<{$MEMORY.AVAILABLE.MIN})) and last(/Linux by Zabbix agent/vm.memory.size[total])>0) and nodata(/Linux by Zabbix agent/vm.memory.size[available],65m)=0'
       name: 'Linux: Lack of available memory'
       event_name: 'Linux: Lack of available memory (<{$MEMORY.AVAILABLE.MIN} of {ITEM.VALUE2})'
       opdata: 'Available: {ITEM.LASTVALUE1}, total: {ITEM.LASTVALUE2}'
