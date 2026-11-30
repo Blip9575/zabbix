@@ -768,6 +768,7 @@ zabbix_export:
           name: 'Network interfaces discovery'
           type: DEPENDENT
           key: net.if.discovery
+          lifetime: 30d
           filter:
             evaltype: AND
             conditions:
@@ -1703,8 +1704,8 @@ zabbix_export:
             label: 'Filter network interface by status'
             description: 'Regex string to include discovered interface by status.'
         - macro: '{$NET.IF.IFOPERSTATUS.NOT_MATCHES}'
-          value: ^6$
-          description: 'Ignore `notPresent(6)`'
+          value: ^(2|6|7)$
+          description: 'Discover only ports that are up: ignore down(2), notPresent(6), lowerLayerDown(7). A port that goes down after discovery stays monitored (lost resources are kept 30d), so Link down still fires. Set ^6$ to monitor all ports.'
           config:
             type: TEXT
             priority: '29'
