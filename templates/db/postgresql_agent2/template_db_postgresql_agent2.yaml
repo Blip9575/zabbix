@@ -486,6 +486,9 @@ zabbix_export:
             - type: JSONPATH
               parameters:
                 - $.total_pct
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           master_item:
             key: 'pgsql.connections["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
           tags:
@@ -493,7 +496,7 @@ zabbix_export:
               value: connections
           triggers:
             - uuid: 1d0903401af64d93ac16761808d672ca
-              expression: 'min(/PostgreSQL by Zabbix agent 2/pgsql.connections.sum.total_pct,5m) > {$PG.CONN_TOTAL_PCT.MAX.WARN}'
+              expression: '((last(/PostgreSQL by Zabbix agent 2/pgsql.connections.sum.total_pct,#1:now-5m)>{$PG.CONN_TOTAL_PCT.MAX.WARN} and (count(/PostgreSQL by Zabbix agent 2/pgsql.connections.sum.total_pct,5m)=0 or min(/PostgreSQL by Zabbix agent 2/pgsql.connections.sum.total_pct,5m)>{$PG.CONN_TOTAL_PCT.MAX.WARN}))) and nodata(/PostgreSQL by Zabbix agent 2/pgsql.connections.sum.total_pct,65m)=0'
               name: 'PostgreSQL: Total number of connections is too high'
               event_name: 'PostgreSQL: Total number of connections is too high (over {$PG.CONN_TOTAL_PCT.MAX.WARN} in 5m)'
               priority: AVERAGE
@@ -1238,6 +1241,9 @@ zabbix_export:
                   parameters:
                     - $.conflicts
                 - type: CHANGE_PER_SECOND
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
               tags:
@@ -1247,7 +1253,7 @@ zabbix_export:
                   value: '{#DBNAME}'
               trigger_prototypes:
                 - uuid: 05ac4216e1a941df8880224ffd38b806
-                  expression: 'min(/PostgreSQL by Zabbix agent 2/pgsql.dbstat.conflicts.rate["{#DBNAME}"],5m) > {$PG.CONFLICTS.MAX.WARN:"{#DBNAME}"}'
+                  expression: '((last(/PostgreSQL by Zabbix agent 2/pgsql.dbstat.conflicts.rate["{#DBNAME}"],#1:now-5m)>{$PG.CONFLICTS.MAX.WARN:"{#DBNAME}"} and (count(/PostgreSQL by Zabbix agent 2/pgsql.dbstat.conflicts.rate["{#DBNAME}"],5m)=0 or min(/PostgreSQL by Zabbix agent 2/pgsql.dbstat.conflicts.rate["{#DBNAME}"],5m)>{$PG.CONFLICTS.MAX.WARN:"{#DBNAME}"}))) and nodata(/PostgreSQL by Zabbix agent 2/pgsql.dbstat.conflicts.rate["{#DBNAME}"],65m)=0'
                   name: 'PostgreSQL: DB [{#DBNAME}]: Too many recovery conflicts'
                   event_name: 'PostgreSQL: DB [{#DBNAME}]: Too many recovery conflicts (over {$PG.CONFLICTS.MAX.WARN:"{#DBNAME}"} in 5m)'
                   priority: AVERAGE
@@ -1268,6 +1274,9 @@ zabbix_export:
                   parameters:
                     - $.deadlocks
                 - type: CHANGE_PER_SECOND
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
               tags:
@@ -1277,7 +1286,7 @@ zabbix_export:
                   value: '{#DBNAME}'
               trigger_prototypes:
                 - uuid: dd948e3ec19c419e8c9a62ace8d1695f
-                  expression: 'min(/PostgreSQL by Zabbix agent 2/pgsql.dbstat.deadlocks.rate["{#DBNAME}"],5m) > {$PG.DEADLOCKS.MAX.WARN:"{#DBNAME}"}'
+                  expression: '((last(/PostgreSQL by Zabbix agent 2/pgsql.dbstat.deadlocks.rate["{#DBNAME}"],#1:now-5m)>{$PG.DEADLOCKS.MAX.WARN:"{#DBNAME}"} and (count(/PostgreSQL by Zabbix agent 2/pgsql.dbstat.deadlocks.rate["{#DBNAME}"],5m)=0 or min(/PostgreSQL by Zabbix agent 2/pgsql.dbstat.deadlocks.rate["{#DBNAME}"],5m)>{$PG.DEADLOCKS.MAX.WARN:"{#DBNAME}"}))) and nodata(/PostgreSQL by Zabbix agent 2/pgsql.dbstat.deadlocks.rate["{#DBNAME}"],65m)=0'
                   name: 'PostgreSQL: DB [{#DBNAME}]: Deadlock occurred'
                   event_name: 'PostgreSQL: DB [{#DBNAME}]: Deadlock occurred (over {$PG.DEADLOCKS.MAX.WARN:"{#DBNAME}"} in 5m)'
                   priority: HIGH
@@ -1723,6 +1732,9 @@ zabbix_export:
                 - type: JSONPATH
                   parameters:
                     - $.query_slow_count
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               master_item:
                 key: 'pgsql.queries.get_metrics["{#DBNAME}"]'
               tags:
@@ -1732,7 +1744,7 @@ zabbix_export:
                   value: '{#DBNAME}'
               trigger_prototypes:
                 - uuid: 2bb34a2a7dee451cb5419a146d883601
-                  expression: 'min(/PostgreSQL by Zabbix agent 2/pgsql.queries.query.slow_count["{#DBNAME}"],5m)>{$PG.SLOW_QUERIES.MAX.WARN:"{#DBNAME}"}'
+                  expression: '((last(/PostgreSQL by Zabbix agent 2/pgsql.queries.query.slow_count["{#DBNAME}"],#1:now-5m)>{$PG.SLOW_QUERIES.MAX.WARN:"{#DBNAME}"} and (count(/PostgreSQL by Zabbix agent 2/pgsql.queries.query.slow_count["{#DBNAME}"],5m)=0 or min(/PostgreSQL by Zabbix agent 2/pgsql.queries.query.slow_count["{#DBNAME}"],5m)>{$PG.SLOW_QUERIES.MAX.WARN:"{#DBNAME}"}))) and nodata(/PostgreSQL by Zabbix agent 2/pgsql.queries.query.slow_count["{#DBNAME}"],65m)=0'
                   name: 'PostgreSQL: DB [{#DBNAME}]: Too many slow queries'
                   event_name: 'PostgreSQL: DB [{#DBNAME}]: Too many slow queries (over {$PG.SLOW_QUERIES.MAX.WARN:"{#DBNAME}"} in 5m)'
                   priority: WARNING
