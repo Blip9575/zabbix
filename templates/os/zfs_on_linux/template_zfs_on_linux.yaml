@@ -840,14 +840,14 @@ zabbix_export:
                   value: 'ZFS zpool'
               trigger_prototypes:
                 - uuid: 792be07c555c4ae6a9819d69d332357b
-                  expression: 'max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],12h)=0'
+                  expression: '(((last(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],#1:now-12h)<=0 and (count(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],12h)=0 or max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],12h)<=0)) and (last(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],#1:now-12h)=0 or (count(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],12h)>0 and max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],12h)=0)))) and nodata(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],65m)=0'
                   name: 'Zpool {#POOLNAME} is scrubbing for more than 12h on {HOST.NAME}'
                   priority: AVERAGE
                   dependencies:
                     - name: 'Zpool {#POOLNAME} is scrubbing for more than 24h on {HOST.NAME}'
-                      expression: 'max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)=0'
+                      expression: '(((last(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],#1:now-24h)<=0 and (count(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)=0 or max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)<=0)) and (last(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],#1:now-24h)=0 or (count(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)>0 and max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)=0)))) and nodata(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],65m)=0'
                 - uuid: 04cac9633f164227b1f9b2fe26923609
-                  expression: 'max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)=0'
+                  expression: '(((last(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],#1:now-24h)<=0 and (count(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)=0 or max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)<=0)) and (last(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],#1:now-24h)=0 or (count(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)>0 and max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)=0)))) and nodata(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],65m)=0'
                   name: 'Zpool {#POOLNAME} is scrubbing for more than 24h on {HOST.NAME}'
                   priority: HIGH
             - uuid: 60eadfaa5aae4e7d8ba3b143875012ab
