@@ -321,7 +321,7 @@ zabbix_export:
           type: SCRIPT
           key: proxmox_ve.cluster.resources.get
           delay: '{$PVE.PARAMS.INTERVAL.CLUSTER}'
-          history: 1h
+          history: '0'
           value_type: TEXT
           params: |
             const CTlsConfig = function (raw_value) {
@@ -569,14 +569,56 @@ zabbix_export:
           tags:
             - tag: component
               value: raw
+        - uuid: ea998bae34df538da51ea38740dd650d
+          name: 'Cluster: Resources update status'
+          type: DEPENDENT
+          key: proxmox_ve.cluster.resources.status
+          history: 7d
+          description: 'Status code of the cluster resources request (0 = OK). The raw response is not stored; this item and the message carry its error state.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.status
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '0'
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          master_item:
+            key: proxmox_ve.cluster.resources.get
+          tags:
+            - tag: component
+              value: raw
           triggers:
             - uuid: 3f95331b7f6445f7b1a3d9b4b27d8159
-              expression: 'jsonpath(last(/Proxmox VE by HTTP/proxmox_ve.cluster.resources.get), "$.status") <> 0 or jsonpath(last(/Proxmox VE by HTTP/proxmox_ve.cluster.resources.get), "$.message") <> ""'
+              expression: 'last(/Proxmox VE by HTTP/proxmox_ve.cluster.resources.status)<>0 or last(/Proxmox VE by HTTP/proxmox_ve.cluster.resources.message)<>""'
               name: 'Proxmox VE: Cluster resources update error'
               event_name: 'Proxmox VE: Cluster resources update error ($2)'
               opdata: 'Error code: $1, Message: $2'
               priority: HIGH
               description: 'An error occurred while retrieving cluster resources from the Proxmox VE API.'
+        - uuid: f6f540aeff1457518ab1073e39138346
+          name: 'Cluster: Resources update message'
+          type: DEPENDENT
+          key: proxmox_ve.cluster.resources.message
+          history: 7d
+          value_type: TEXT
+          trends: '0'
+          description: 'Error message of the cluster resources request (empty = OK).'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.message
+              error_handler: CUSTOM_VALUE
+              error_handler_params: ''
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          master_item:
+            key: proxmox_ve.cluster.resources.get
+          tags:
+            - tag: component
+              value: raw
         - uuid: 0ffefc2cfacd4607aac7987c5b3d3d1e
           name: 'Cluster: Storage total'
           type: DEPENDENT
