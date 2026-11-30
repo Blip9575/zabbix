@@ -50,6 +50,10 @@ zabbix_export:
         - uuid: b0b5004458494182bf874545f8eb4e41
           name: 'ZFS ARC stat "arc_meta_used"'
           key: 'zfs.arcstats[arc_meta_used]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           history: 30d
           units: B
           description: 'arc_meta_used = hdr_size + metadata_size + dbuf_size + dnode_size + bonus_size'
@@ -111,6 +115,10 @@ zabbix_export:
         - uuid: a3d10ebb57984a829f780a229fc9617c
           name: 'ZFS ARC stat "dnode_size"'
           key: 'zfs.arcstats[dnode_size]'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           history: 30d
           units: B
           tags:
@@ -811,6 +819,10 @@ zabbix_export:
             - uuid: 867075d6eb1743069be868007472192b
               name: 'Zpool {#POOLNAME} scrub status'
               key: 'zfs.zpool.scrub.status[{#POOLNAME}]'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               delay: 5m
               history: 30d
               description: |
@@ -828,14 +840,14 @@ zabbix_export:
                   value: 'ZFS zpool'
               trigger_prototypes:
                 - uuid: 792be07c555c4ae6a9819d69d332357b
-                  expression: 'max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],12h)=0'
+                  expression: '(((last(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],#1:now-12h)<=0 and (count(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],12h)=0 or max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],12h)<=0)) and (last(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],#1:now-12h)=0 or (count(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],12h)>0 and max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],12h)=0)))) and nodata(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],65m)=0'
                   name: 'Zpool {#POOLNAME} is scrubbing for more than 12h on {HOST.NAME}'
                   priority: AVERAGE
                   dependencies:
                     - name: 'Zpool {#POOLNAME} is scrubbing for more than 24h on {HOST.NAME}'
-                      expression: 'max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)=0'
+                      expression: '(((last(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],#1:now-24h)<=0 and (count(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)=0 or max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)<=0)) and (last(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],#1:now-24h)=0 or (count(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)>0 and max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)=0)))) and nodata(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],65m)=0'
                 - uuid: 04cac9633f164227b1f9b2fe26923609
-                  expression: 'max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)=0'
+                  expression: '(((last(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],#1:now-24h)<=0 and (count(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)=0 or max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)<=0)) and (last(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],#1:now-24h)=0 or (count(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)>0 and max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)=0)))) and nodata(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],65m)=0'
                   name: 'Zpool {#POOLNAME} is scrubbing for more than 24h on {HOST.NAME}'
                   priority: HIGH
             - uuid: 60eadfaa5aae4e7d8ba3b143875012ab
@@ -1249,7 +1261,7 @@ zabbix_export:
               newvalue: 'No scrub in progress'
   triggers:
     - uuid: 1daac44b853b4b6da767c9c3af96b774
-      expression: 'min(/ZFS on Linux/zfs.arcstats[dnode_size],1h)>(last(/ZFS on Linux/zfs.arcstats[arc_dnode_limit])*0.01*{$ZFS_ARC_DNODE_ALERT})'
+      expression: '((last(/ZFS on Linux/zfs.arcstats[dnode_size],#1:now-1h)>(last(/ZFS on Linux/zfs.arcstats[arc_dnode_limit])*0.01*{$ZFS_ARC_DNODE_ALERT}) and (count(/ZFS on Linux/zfs.arcstats[dnode_size],1h)=0 or min(/ZFS on Linux/zfs.arcstats[dnode_size],1h)>(last(/ZFS on Linux/zfs.arcstats[arc_dnode_limit])*0.01*{$ZFS_ARC_DNODE_ALERT})))) and nodata(/ZFS on Linux/zfs.arcstats[dnode_size],65m)=0'
       recovery_mode: RECOVERY_EXPRESSION
       recovery_expression: 'last(/ZFS on Linux/zfs.arcstats[dnode_size])<(last(/ZFS on Linux/zfs.arcstats[arc_dnode_limit])*0.01*{$ZFS_ARC_DNODE_RECOVER})'
       name: 'ZFS ARC dnode size > {$ZFS_ARC_DNODE_ALERT}% dnode max size for 1h on {HOST.NAME}'
@@ -1259,7 +1271,7 @@ zabbix_export:
         - tag: notify
           value: muted
     - uuid: 69c18b7ceb3d4da2bda0e05f9a12453f
-      expression: 'min(/ZFS on Linux/zfs.arcstats[arc_meta_used],1h)>(last(/ZFS on Linux/zfs.arcstats[c_max])*0.01*{$ZFS_ARC_META_ALERT})'
+      expression: '((last(/ZFS on Linux/zfs.arcstats[arc_meta_used],#1:now-1h)>(last(/ZFS on Linux/zfs.arcstats[c_max])*0.01*{$ZFS_ARC_META_ALERT}) and (count(/ZFS on Linux/zfs.arcstats[arc_meta_used],1h)=0 or min(/ZFS on Linux/zfs.arcstats[arc_meta_used],1h)>(last(/ZFS on Linux/zfs.arcstats[c_max])*0.01*{$ZFS_ARC_META_ALERT})))) and nodata(/ZFS on Linux/zfs.arcstats[arc_meta_used],65m)=0'
       name: 'ZFS ARC meta size > {$ZFS_ARC_META_ALERT}% of ARC max size for 1h on {HOST.NAME}'
       priority: INFO
       description: 'Changed in this fork: OpenZFS 2.2 removed arc_meta_limit, so this compares arc_meta_used with the ARC maximum size (c_max) instead. Information severity, fires only when it stays above {$ZFS_ARC_META_ALERT}% for a full hour. Tagged notify=muted: shown on the console, kept out of notifications by the action condition "Tag notify does not equal muted".'
