@@ -71,6 +71,10 @@ zabbix_export:
           name: 'ICMP loss'
           type: SIMPLE
           key: icmppingloss
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
           value_type: FLOAT
           units: '%'
           description: 'The percentage of lost packets.'
@@ -81,7 +85,7 @@ zabbix_export:
               value: network
           triggers:
             - uuid: 62b3c0a2654f4372a1bad40a0fd2898d
-              expression: 'min(/Cisco IOS by SNMP/icmppingloss,5m)>{$ICMP_LOSS_WARN} and min(/Cisco IOS by SNMP/icmppingloss,5m)<100'
+              expression: '((last(/Cisco IOS by SNMP/icmppingloss,#1:now-5m)>{$ICMP_LOSS_WARN} and (count(/Cisco IOS by SNMP/icmppingloss,5m)=0 or min(/Cisco IOS by SNMP/icmppingloss,5m)>{$ICMP_LOSS_WARN})) and (last(/Cisco IOS by SNMP/icmppingloss,#1:now-5m)<100 or (count(/Cisco IOS by SNMP/icmppingloss,5m)>0 and min(/Cisco IOS by SNMP/icmppingloss,5m)<100))) and nodata(/Cisco IOS by SNMP/icmppingloss,65m)=0'
               name: 'Cisco IOS: High ICMP ping loss'
               opdata: 'Loss: {ITEM.LASTVALUE1}'
               priority: WARNING
@@ -115,7 +119,7 @@ zabbix_export:
               description: 'Average ICMP response time is too high.'
               dependencies:
                 - name: 'Cisco IOS: High ICMP ping loss'
-                  expression: 'min(/Cisco IOS by SNMP/icmppingloss,5m)>{$ICMP_LOSS_WARN} and min(/Cisco IOS by SNMP/icmppingloss,5m)<100'
+                  expression: '((last(/Cisco IOS by SNMP/icmppingloss,#1:now-5m)>{$ICMP_LOSS_WARN} and (count(/Cisco IOS by SNMP/icmppingloss,5m)=0 or min(/Cisco IOS by SNMP/icmppingloss,5m)>{$ICMP_LOSS_WARN})) and (last(/Cisco IOS by SNMP/icmppingloss,#1:now-5m)<100 or (count(/Cisco IOS by SNMP/icmppingloss,5m)>0 and min(/Cisco IOS by SNMP/icmppingloss,5m)<100))) and nodata(/Cisco IOS by SNMP/icmppingloss,65m)=0'
                 - name: 'Cisco IOS: Unavailable by ICMP ping'
                   expression: 'max(/Cisco IOS by SNMP/icmpping,#3)=0'
               tags:
@@ -803,6 +807,10 @@ zabbix_export:
               name: '{#SNMPVALUE}: Memory utilization'
               type: CALCULATED
               key: 'vm.memory.util[vm.memory.util.{#SNMPINDEX}]'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
               value_type: FLOAT
               units: '%'
               params: 'last(//vm.memory.used[ciscoMemoryPoolUsed.{#SNMPINDEX}])/(last(//vm.memory.free[ciscoMemoryPoolFree.{#SNMPINDEX}])+last(//vm.memory.used[ciscoMemoryPoolUsed.{#SNMPINDEX}]))*100'
@@ -812,7 +820,7 @@ zabbix_export:
                   value: memory
               trigger_prototypes:
                 - uuid: ee300a1f9f644bdbb545bd65d59d4837
-                  expression: 'min(/Cisco IOS by SNMP/vm.memory.util[vm.memory.util.{#SNMPINDEX}],5m)>{$MEMORY.UTIL.MAX}'
+                  expression: '((last(/Cisco IOS by SNMP/vm.memory.util[vm.memory.util.{#SNMPINDEX}],#1:now-5m)>{$MEMORY.UTIL.MAX} and (count(/Cisco IOS by SNMP/vm.memory.util[vm.memory.util.{#SNMPINDEX}],5m)=0 or min(/Cisco IOS by SNMP/vm.memory.util[vm.memory.util.{#SNMPINDEX}],5m)>{$MEMORY.UTIL.MAX}))) and nodata(/Cisco IOS by SNMP/vm.memory.util[vm.memory.util.{#SNMPINDEX}],65m)=0'
                   name: 'Cisco IOS: {#SNMPVALUE}: High memory utilization'
                   event_name: 'Cisco IOS: {#SNMPVALUE}: High memory utilization (>{$MEMORY.UTIL.MAX}% for 5m)'
                   priority: AVERAGE
