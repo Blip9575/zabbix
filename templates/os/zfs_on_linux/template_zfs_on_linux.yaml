@@ -638,6 +638,29 @@ zabbix_export:
                   expression: 'find(/ZFS on Linux/zfs.zpool.health[{#POOLNAME}],,"like","ONLINE")=0'
                   name: 'Zpool {#POOLNAME} is {ITEM.VALUE} on {HOST.NAME}'
                   priority: HIGH
+            - uuid: f98e6e67f77747baa739cb661986d7bd
+              name: 'Zpool {#POOLNAME} fragmentation'
+              key: 'zfs.zpool.fragmentation[{#POOLNAME}]'
+              delay: 5m
+              history: 30d
+              units: '%'
+              description: 'Free space fragmentation of the pool (zpool list -o fragmentation). High fragmentation slows writes, most of all on a full pool. Needs the zfs.zpool.fragmentation UserParameter.'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
+              tags:
+                - tag: Application
+                  value: ZFS
+                - tag: Application
+                  value: 'ZFS zpool'
+              trigger_prototypes:
+                - uuid: 17737c3df61b4655a584e79ab1cd9e40
+                  expression: 'last(/ZFS on Linux/zfs.zpool.fragmentation[{#POOLNAME}])>{$ZPOOL_FRAG_WARN:"{#POOLNAME}"}'
+                  name: 'Zpool {#POOLNAME} fragmentation is over {$ZPOOL_FRAG_WARN:"{#POOLNAME}"}% on {HOST.NAME}'
+                  opdata: 'Fragmentation: {ITEM.LASTVALUE1}'
+                  priority: WARNING
+                  description: 'Free space in the pool is heavily fragmented, which slows writes. Freeing space (old snapshots) or rewriting data brings it down.'
             - uuid: 3207e6ffd0fa40c4a1d6e607e4e12375
               name: 'Zpool {#POOLNAME} read throughput'
               key: 'zfs.zpool.iostat.nread[{#POOLNAME}]'
@@ -695,6 +718,14 @@ zabbix_export:
                   value: 'ZFS resilver'
                 - tag: Application
                   value: 'ZFS zpool'
+              trigger_prototypes:
+                - uuid: 31302ef5ae3f405caf510003d399657f
+                  expression: 'last(/ZFS on Linux/zfs.zpool.resilver.errors[{#POOLNAME}])>0'
+                  name: 'Zpool {#POOLNAME} last resilver finished with errors on {HOST.NAME}'
+                  opdata: 'Errors: {ITEM.LASTVALUE1}'
+                  priority: HIGH
+                  description: 'The last completed resilver reported errors, so the rebuilt copy may be incomplete. Check zpool status -v. Clears when a later resilver finishes without errors; can be closed by hand.'
+                  manual_close: 'YES'
             - uuid: 1b8247a471cc495b8452e10d8e0d7e8e
               name: 'Zpool {#POOLNAME}: Last resilver length'
               key: 'zfs.zpool.resilver.length[{#POOLNAME}]'
@@ -780,6 +811,14 @@ zabbix_export:
                   value: 'ZFS scrub'
                 - tag: Application
                   value: 'ZFS zpool'
+              trigger_prototypes:
+                - uuid: 78632c66dcad42dab7769acaed1457c5
+                  expression: 'last(/ZFS on Linux/zfs.zpool.scrub.errors[{#POOLNAME}])>0'
+                  name: 'Zpool {#POOLNAME} last scrub found errors on {HOST.NAME}'
+                  opdata: 'Errors: {ITEM.LASTVALUE1}'
+                  priority: HIGH
+                  description: 'The last completed scrub reported errors (the "with N errors" count of zpool status). Check zpool status -v for affected files. Clears when a later scrub finishes without errors; can be closed by hand.'
+                  manual_close: 'YES'
             - uuid: bb85f43f94d744e0addb569ec406643b
               name: 'Zpool {#POOLNAME}: Last scrub length'
               key: 'zfs.zpool.scrub.length[{#POOLNAME}]'
@@ -808,6 +847,14 @@ zabbix_export:
                   value: 'ZFS scrub'
                 - tag: Application
                   value: 'ZFS zpool'
+              trigger_prototypes:
+                - uuid: 8ec7728aac02401fa7a7b725d7a6d9c3
+                  expression: 'last(/ZFS on Linux/zfs.zpool.scrub.repaired[{#POOLNAME}])>0'
+                  name: 'Zpool {#POOLNAME} last scrub repaired data on {HOST.NAME}'
+                  opdata: 'Repaired: {ITEM.LASTVALUE1}'
+                  priority: WARNING
+                  description: 'The last completed scrub had to repair data. ZFS fixed it, but repeated repairs point to a failing disk, cable or memory. Clears when a later scrub repairs nothing; can be closed by hand.'
+                  manual_close: 'YES'
             - uuid: 867075d6eb1743069be868007472192b
               name: 'Zpool {#POOLNAME} scrub status'
               key: 'zfs.zpool.scrub.status[{#POOLNAME}]'
@@ -1053,6 +1100,9 @@ zabbix_export:
           value: '85'
         - macro: '{$ZPOOL_DISASTER_ALERT}'
           value: '99'
+        - macro: '{$ZPOOL_FRAG_WARN}'
+          value: '80'
+          description: 'Pool fragmentation in percent above which a Warning is raised.'
         - macro: '{$ZPOOL_HIGH_ALERT}'
           value: '90'
         - macro: '{$ZPOOL_MAX_SCRUB_INTERVAL}'

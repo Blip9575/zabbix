@@ -37,6 +37,8 @@ ALL ALL = (root) NOPASSWD: C_ZFS
 
 If you don't know where your userparameters directory is, this is usually `/etc/zabbix/zabbix_agentd.d`. If in doubt, just look at your `zabbix_agentd.conf` file for the line begining by `Include=`.
 
+Since the fork's fragmentation item, both userparams files also define `zfs.zpool.fragmentation`; agents need the updated file.
+
 ### Editing the userparams file
 
 The path used for the `zfs` and `zpool` binaries is different under almost every Linux distro, the paths aren't even the same for Debian and Ubuntu, as one notable example. For this reason you should run `which zfs` and `which zpool` on each ZFS machine you want to monitor with Zabbix to find out the correct paths to use to run these two binaries, then you need to edit the userparams file so that every instance of `zfs` and `zpool` is called using the correct path, if your distro's path doesn't match the path used in example userparams files.
@@ -88,6 +90,7 @@ To install the script:
 |{$ZFS_HIGH_ALERT}|<p>-</p>|`95`|Text macro|
 |{$ZPOOL_AVERAGE_ALERT}|<p>-</p>|`85`|Text macro|
 |{$ZPOOL_DISASTER_ALERT}|<p>-</p>|`99`|Text macro|
+|{$ZPOOL_FRAG_WARN}|<p>Pool fragmentation in percent above which a Warning is raised</p>|`80`|Text macro|
 |{$ZPOOL_HIGH_ALERT}|<p>-</p>|`90`|Text macro|
 |{$ZFS_FSNAME_MATCHES}|<p>Determine datasets to discover</p>|`/`|Text macro|
 |{$ZFS_FSNAME_NOTMATCHES}|<p>Determine datasets to ignore</p>|`([a-z-0-9]{64}$\|[a-z-0-9]{64}-init$)`|Text macro|
@@ -162,6 +165,7 @@ There are no template links in this template.
 |Zpool {#POOLNAME} scrub repaired|<p>-</p>|`Zabbix agent`|zfs.zpool.scrub.repaired[{#POOLNAME}]<p>Update: 5m</p><p>LLD</p>|
 |Zpool {#POOLNAME} scrub length|<p>-</p>|`Zabbix agent`|zfs.zpool.scrub.length[{#POOLNAME}]<p>Update: 5m</p><p>LLD</p>|
 |Zpool {#POOLNAME} scrub errors|<p>-</p>|`Zabbix agent`|zfs.zpool.scrub.errors[{#POOLNAME}]<p>Update: 5m</p><p>LLD</p>|
+|Zpool {#POOLNAME} fragmentation|<p>Free space fragmentation of the pool. Needs the `zfs.zpool.fragmentation` UserParameter from the userparams files.</p>|`Zabbix agent`|zfs.zpool.fragmentation[{#POOLNAME}]<p>Update: 5m</p><p>LLD</p>|
 |Zpool {#POOLNAME} resilver status|<p>Detect if the pool is currently resilvering. An unexpected resilver is likely indicative of a problem, so in such an event it is advisable to check the pool.</p>|`Zabbix agent`|zfs.zpool.resilver.status[{#POOLNAME}]<p>Update: 5m</p><p>LLD</p>|
 |Zpool {#POOLNAME} resilver timestamp|<p>-</p>|`Zabbix agent`|zfs.zpool.resilver.timestamp[{#POOLNAME}]<p>Update: 5m</p><p>LLD</p>|
 |Zpool {#POOLNAME} resilver repaired|<p>-</p>|`Zabbix agent`|zfs.zpool.resilver.repaired[{#POOLNAME}]<p>Update: 5m</p><p>LLD</p>|
@@ -214,6 +218,10 @@ There are no template links in this template.
 |Zpool {#POOLNAME} is scrubbing for more than 24h on {HOST.NAME} (LLD)|<p>-</p>|<p>**Expression**: max(/ZFS on Linux/zfs.zpool.scrub.status[{#POOLNAME}],24h)=0</p><p>**Recovery expression**: </p>|high|
 |Zpool {#POOLNAME} no scrub for over {$ZPOOL_MAX_SCRUB_INTERVAL} days on {HOST.NAME} (LLD)|<p>-</p>|<p>**Expression**: now() - last(/ZFS on Linux/zfs.zpool.scrub.timestamp[{#POOLNAME}],#1) > {$ZPOOL_MAX_SCRUB_INTERVAL:"{#POOLNAME}"} * 1d</p><p>**Recovery expression**: </p>|warning|
 |Zpool {#POOLNAME} is resilvering on {HOST.NAME} (LLD)|<p>-</p>|<p>**Expression**: last(/ZFS on Linux/zfs.zpool.resilver.status[{#POOLNAME}])=0</p><p>**Recovery expression**: </p>|warning|
+|Zpool {#POOLNAME} last scrub found errors on {HOST.NAME} (LLD)|<p>The last completed scrub reported errors. Manual close.</p>|<p>**Expression**: last(/ZFS on Linux/zfs.zpool.scrub.errors[{#POOLNAME}])>0</p><p>**Recovery expression**: </p>|high|
+|Zpool {#POOLNAME} last scrub repaired data on {HOST.NAME} (LLD)|<p>The last completed scrub had to repair data. Manual close.</p>|<p>**Expression**: last(/ZFS on Linux/zfs.zpool.scrub.repaired[{#POOLNAME}])>0</p><p>**Recovery expression**: </p>|warning|
+|Zpool {#POOLNAME} last resilver finished with errors on {HOST.NAME} (LLD)|<p>The last completed resilver reported errors. Manual close.</p>|<p>**Expression**: last(/ZFS on Linux/zfs.zpool.resilver.errors[{#POOLNAME}])>0</p><p>**Recovery expression**: </p>|high|
+|Zpool {#POOLNAME} fragmentation is over {$ZPOOL_FRAG_WARN} % on {HOST.NAME} (LLD)|<p>Free space in the pool is heavily fragmented.</p>|<p>**Expression**: last(/ZFS on Linux/zfs.zpool.fragmentation[{#POOLNAME}])>{$ZPOOL_FRAG_WARN:"{#POOLNAME}"}</p><p>**Recovery expression**: </p>|warning|
 |Zpool {#POOLNAME} has recently resilvered on {HOST.NAME} (LLD)|<p>-</p>|<p>**Expression**: change(/ZFS on Linux/zfs.zpool.resilver.timestamp[{#POOLNAME}])<>0</p><p>**Recovery expression**: </p>|warning|
 |Zpool {#POOLNAME} is {ITEM.VALUE} on {HOST.NAME} (LLD)|<p>-</p>|<p>**Expression**: find(/ZFS on Linux/zfs.zpool.health[{#POOLNAME}],,"like","ONLINE")=0</p><p>**Recovery expression**: </p>|high|
 |vdev {#VDEV} has encountered {ITEM.VALUE} errors on {HOST.NAME} (LLD)|<p>This device has experienced an unrecoverable error. Determine if the device needs to be replaced. If yes, use 'zpool replace' to replace the device. If not, clear the error with 'zpool clear'. You may also run a zpool scrub to check if some other undetected errors are present on this vdev.</p>|<p>**Expression**: last(/ZFS on Linux/zfs.vdev.error_total[{#VDEV}])>0</p><p>**Recovery expression**: </p>|high|
