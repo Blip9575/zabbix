@@ -325,6 +325,25 @@ zabbix_export:
                   value: '{#NAME}'
                 - tag: disktype
                   value: '{#DISKTYPE}'
+              trigger_prototypes:
+                - uuid: 1a223a0b894e43bbad1c00c479884f58
+                  expression: 'last(/SMART by Zabbix agent 2 active/smart.disk.critical_warning[{#NAME}])>0'
+                  name: 'SMART: [{#NAME}]: NVMe critical warning is set'
+                  event_name: 'SMART: [{#NAME}]: NVMe critical warning is set (flags: {ITEM.LASTVALUE1})'
+                  opdata: 'Flags: {ITEM.LASTVALUE1}'
+                  priority: HIGH
+                  description: |
+                    The NVMe controller reports a critical warning (bitmask, NVMe spec "Critical Warning"):
+                    Bit 0 (1): available spare capacity has fallen below the threshold.
+                    Bit 1 (2): temperature is above an over temperature threshold or below an under temperature threshold.
+                    Bit 2 (4): NVM subsystem reliability is degraded due to significant media related errors or an internal error.
+                    Bit 3 (8): media has been placed in read only mode.
+                    Bit 4 (16): volatile memory backup device has failed.
+                    Bit 5 (32): Persistent Memory Region has become read-only or unreliable.
+                    Always 0 for non-NVMe disks.
+                  tags:
+                    - tag: scope
+                      value: notice
             - uuid: b96b496a854f4165a44662bd93400b27
               name: '[{#NAME}]: Smartctl error'
               type: DEPENDENT
@@ -347,6 +366,18 @@ zabbix_export:
                   value: '{#NAME}'
                 - tag: disktype
                   value: '{#DISKTYPE}'
+              trigger_prototypes:
+                - uuid: d76a30b3e0c84254893fd18c4b229231
+                  expression: 'length(last(/SMART by Zabbix agent 2 active/smart.disk.error[{#NAME}]))>0 and count(/SMART by Zabbix agent 2 active/smart.disk.error[{#NAME}],2h,"regexp","^$")=0'
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'length(last(/SMART by Zabbix agent 2 active/smart.disk.error[{#NAME}]))=0'
+                  name: 'SMART: [{#NAME}]: smartctl reports errors'
+                  opdata: '{ITEM.LASTVALUE1}'
+                  priority: WARNING
+                  description: 'smartctl has returned messages for this disk for 2 hours, so the other SMART values may be missing or stale.'
+                  tags:
+                    - tag: scope
+                      value: notice
             - uuid: 952376ecd47a498cab40ec6872d20454
               name: '[{#NAME}]: Exit status'
               type: DEPENDENT
@@ -603,9 +634,23 @@ zabbix_export:
                   value: '{#DISKTYPE}'
               trigger_prototypes:
                 - uuid: 68f373252bee4f9e8f3b33d04fc1adbd
-                  expression: 'last(/SMART by Zabbix agent 2 active/smart.disk.percentage_used[{#NAME}])>90'
-                  name: 'SMART: [{#NAME}]: NVMe disk percentage using is over 90% of estimated endurance'
-                  priority: AVERAGE
+                  expression: 'last(/SMART by Zabbix agent 2 active/smart.disk.percentage_used[{#NAME}])>{$SMART.NVME.PCT_USED.HIGH:"{#NAME}"}'
+                  name: 'SMART: [{#NAME}]: NVMe disk percentage used is over {$SMART.NVME.PCT_USED.HIGH:"{#NAME}"}% of estimated endurance'
+                  opdata: 'Used: {ITEM.LASTVALUE1}'
+                  priority: HIGH
+                  description: 'The NVMe drive reports that most of its rated write endurance is used. Plan the replacement now.'
+                  tags:
+                    - tag: scope
+                      value: notice
+                - uuid: d47ce430fe944b948bfd0e8a641095e6
+                  expression: 'last(/SMART by Zabbix agent 2 active/smart.disk.percentage_used[{#NAME}])>{$SMART.NVME.PCT_USED.WARN:"{#NAME}"}'
+                  name: 'SMART: [{#NAME}]: NVMe disk percentage used is over {$SMART.NVME.PCT_USED.WARN:"{#NAME}"}% of estimated endurance'
+                  opdata: 'Used: {ITEM.LASTVALUE1}'
+                  priority: WARNING
+                  description: 'The NVMe drive has used a large part of its rated write endurance. Plan a replacement.'
+                  dependencies:
+                    - name: 'SMART: [{#NAME}]: NVMe disk percentage used is over {$SMART.NVME.PCT_USED.HIGH:"{#NAME}"}% of estimated endurance'
+                      expression: 'last(/SMART by Zabbix agent 2 active/smart.disk.percentage_used[{#NAME}])>{$SMART.NVME.PCT_USED.HIGH:"{#NAME}"}'
                   tags:
                     - tag: scope
                       value: notice
@@ -913,6 +958,26 @@ zabbix_export:
             section_name: Filters
             label: 'Disk name filter (exclude)'
             description: 'This macro is used in the filter of attribute and disk discoveries. It can be overridden on the host or linked on the template level.'
+        - macro: '{$SMART.NVME.PCT_USED.HIGH}'
+          value: '75'
+          description: 'Percentage of the NVMe rated endurance used above which a High problem is raised. Can be overridden per disk with the {#NAME} context.'
+          config:
+            type: TEXT
+            priority: '7'
+            section_name: Thresholds
+            label: 'NVMe percentage used (high)'
+            description: 'Percentage of the NVMe rated endurance used above which a High problem is raised. Can be overridden per disk with the {#NAME} context.'
+            regex: '^[0-9]+$'
+        - macro: '{$SMART.NVME.PCT_USED.WARN}'
+          value: '50'
+          description: 'Percentage of the NVMe rated endurance used above which a Warning problem is raised. Can be overridden per disk with the {#NAME} context.'
+          config:
+            type: TEXT
+            priority: '6'
+            section_name: Thresholds
+            label: 'NVMe percentage used (warning)'
+            description: 'Percentage of the NVMe rated endurance used above which a Warning problem is raised. Can be overridden per disk with the {#NAME} context.'
+            regex: '^[0-9]+$'
         - macro: '{$SMART.TEMPERATURE.MAX.CRIT}'
           value: '65'
           description: 'This macro is used for trigger expression. It can be overridden on the host or linked on the template level.'
