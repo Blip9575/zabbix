@@ -54,8 +54,8 @@ Plugin [parameters list](https://www.zabbix.com/documentation/8.0/manual/appendi
 |{$SMART.DISK.DISCOVERY.TYPE}|<p>This macro is responsible for changing how SMART disks get discovered. Only "name" or "id" values allowed.</p>|`name`|
 |{$SMART.TEMPERATURE.MAX.WARN}|<p>This macro is used for trigger expression. It can be overridden on the host or linked on the template level.</p>|`50`|
 |{$SMART.TEMPERATURE.MAX.CRIT}|<p>This macro is used for trigger expression. It can be overridden on the host or linked on the template level.</p>|`65`|
-|{$SMART.NVME.PCT_USED.WARN}|<p>Percentage of the NVMe rated endurance used above which a Warning problem is raised. Can be overridden per disk with the {#NAME} context.</p>|`80`|
-|{$SMART.NVME.PCT_USED.HIGH}|<p>Percentage of the NVMe rated endurance used above which a High problem is raised. Can be overridden per disk with the {#NAME} context.</p>|`90`|
+|{$SMART.NVME.PCT_USED.WARN}|<p>Percentage of the NVMe rated endurance used above which a Warning problem is raised. Can be overridden per disk with the {#NAME} context.</p>|`50`|
+|{$SMART.NVME.PCT_USED.HIGH}|<p>Percentage of the NVMe rated endurance used above which a High problem is raised. Can be overridden per disk with the {#NAME} context.</p>|`75`|
 |{$SMART.DISK.NAME.MATCHES}|<p>This macro is used in the filter of attribute and disk discoveries. It can be overridden on the host or linked on the template level.</p>|`^.*$`|
 |{$SMART.DISK.NAME.NOT_MATCHES}|<p>This macro is used in the filter of attribute and disk discoveries. It can be overridden on the host or linked on the template level.</p>|`CHANGE_IF_NEEDED`|
 

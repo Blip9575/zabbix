@@ -959,7 +959,7 @@ zabbix_export:
             label: 'Disk name filter (exclude)'
             description: 'This macro is used in the filter of attribute and disk discoveries. It can be overridden on the host or linked on the template level.'
         - macro: '{$SMART.NVME.PCT_USED.HIGH}'
-          value: '90'
+          value: '75'
           description: 'Percentage of the NVMe rated endurance used above which a High problem is raised. Can be overridden per disk with the {#NAME} context.'
           config:
             type: TEXT
@@ -969,7 +969,7 @@ zabbix_export:
             description: 'Percentage of the NVMe rated endurance used above which a High problem is raised. Can be overridden per disk with the {#NAME} context.'
             regex: '^[0-9]+$'
         - macro: '{$SMART.NVME.PCT_USED.WARN}'
-          value: '80'
+          value: '50'
           description: 'Percentage of the NVMe rated endurance used above which a Warning problem is raised. Can be overridden per disk with the {#NAME} context.'
           config:
             type: TEXT
